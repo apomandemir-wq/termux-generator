@@ -143,7 +143,7 @@ jobs:
         run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
       - name: Build Termux
         run: |
-          ./build-termux.sh \
+          for i in {1..10}; do ./build-termux.sh \
                 $ADDITIONAL_PACKAGES \
                 $TERMUX_APP__PACKAGE_NAME \
                 $TERMUX_APP_TYPE \
@@ -160,7 +160,7 @@ jobs:
                 $DISABLE_STYLING \
                 $DISABLE_GUI \
                 $DISABLE_X11 \
-                $PLUGIN
+                $PLUGIN && break || sleep 20; done 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
