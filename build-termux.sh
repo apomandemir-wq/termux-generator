@@ -217,6 +217,18 @@ if [ -z "${DO_NOT_CLEAN}" ]; then
     fi
     patch_bootstraps
     patch_apps
+    
+    # --- YENI EKLENEN KISIM: MAVEN AYNALARI VE GRADLE AYARLARI ---
+    echo ">>> Maven Aynalari (Aliyun) ekleniyor..."
+    find . -name "build.gradle*" -o -name "settings.gradle*" | xargs sed -i 's|mavenCentral()|maven { url "https://maven.aliyun.com/repository/public" }|g'
+    find . -name "build.gradle*" -o -name "settings.gradle*" | xargs sed -i 's|google()|maven { url "https://maven.aliyun.com/repository/google" }|g'
+    
+    echo ">>> Gradle paralel indirmeleri kapatiliyor..."
+    find . -name "gradle.properties" -exec sh -c 'echo "org.gradle.parallel=false" >> "$1"' _ {} \;
+    find . -name "gradle.properties" -exec sh -c 'echo "org.gradle.workers.max=1" >> "$1"' _ {} \;
+    echo ">>> Optimizasyon tamamlandi!"
+    # -------------------------------------------------------------
+
     if [ -z "${DISABLE_X11}" ]; then
         build_termux_x11
         move_termux_x11_deb
