@@ -3,169 +3,130 @@ name: Generate Termux application
 on:
   workflow_dispatch:
     inputs:
-      add:
-        description: "Include additional packages in bootstrap in a comma-separated list."
+      additional-packages:
+        description: 'Include additional packages in bootstrap in a comma-separated list.'
         required: false
-      name:
-        description: "Specify TERMUX_APP__PACKAGE_NAME name."
+        default: ''
+      termux-app-package-name:
+        description: 'Specify TERMUX_APP__PACKAGE_NAME name.'
         required: false
-      user-path:
-        description: "Specify TERMUX_APP__USER_PATH path."
+        default: ''
+      termux-app-user-path:
+        description: 'Specify TERMUX_APP__USER_PATH path.'
         required: false
-      type:
-        description: "Specify the Termux project to fork [f-droid, play-store]. Defaults to f-droid."
+        default: ''
+      termux-app-type:
+        description: 'Specify the Termux project to fork [f-droid, play-store]. Defaults to f-droid.'
         required: false
-      architectures:
-        description: "Specify the bootstrap architectures to include in a comma-separated list [aarch64,arm,x86_64,i686]."
+        default: 'f-droid'
+      bootstrap-architectures:
+        description: 'Specify the bootstrap architectures to include in a comma-separated list [aarch64,arm,x86_64,i686].'
         required: false
-      bootstrap-second-stage:
-        description: "Automatically execute termux-bootstrap-second-stage.sh."
-        required: false
+        default: ''
+      disable-bootstrap-second-stage:
+        description: 'Automatically execute termux-bootstrap-second-stage.sh.'
         type: boolean
-        default: true
-      ssh-server:
-        description: "Bundle an SSH server with the default password 'changeme'."
-        required: false
+        default: false
+      enable-ssh-server:
+        description: 'Bundle an SSH server with the default password ''changeme''.'
         type: boolean
-      bootstrap:
-        description: "Build the bootstrap(s)."
-        required: false
+        default: false
+      disable-bootstrap:
+        description: 'Build the bootstrap(s).'
         type: boolean
-        default: true
-      terminal:
-        description: "Build the Terminal app."
-        required: false
+        default: false
+      disable-terminal:
+        description: 'Build the Terminal app.'
         type: boolean
-        default: true
-      tasker:
-        description: "Build the Tasker addon app."
-        required: false
+        default: false
+      disable-tasker:
+        description: 'Build the Tasker addon app.'
         type: boolean
-        default: true
-      float:
-        description: "Build the Float addon app."
-        required: false
+        default: false
+      disable-float:
+        description: 'Build the Float addon app.'
         type: boolean
-        default: true
-      widget:
-        description: "Build the Widget addon app."
-        required: false
+        default: false
+      disable-widget:
+        description: 'Build the Widget addon app.'
         type: boolean
-        default: true
-      api:
-        description: "Build the API addon app."
-        required: false
+        default: false
+      disable-api:
+        description: 'Build the API addon app.'
         type: boolean
-        default: true
-      boot:
-        description: "Build the Boot addon app."
-        required: false
+        default: false
+      disable-boot:
+        description: 'Build the Boot addon app.'
         type: boolean
-        default: true
-      styling:
-        description: "Build the Styling addon app."
-        required: false
+        default: false
+      disable-styling:
+        description: 'Build the Styling addon app.'
         type: boolean
-        default: true
-      gui:
-        description: "Build the GUI addon app."
-        required: false
+        default: false
+      disable-gui:
+        description: 'Build the GUI addon app.'
         type: boolean
-        default: true
-      x11:
-        description: "Build the X11 addon app."
-        required: false
+        default: false
+      disable-x11:
+        description: 'Build the X11 addon app.'
         type: boolean
-        default: true
+        default: false
       plugin:
-        description: "Specify plugin."
+        description: 'Specify a plugin from the plugins folder to apply during building.'
         required: false
+        default: ''
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    # IP degisikligi icin Ubuntu surumunu sabitledik
+    runs-on: ubuntu-22.04 
     steps:
-      - name: Clone repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Set --add
-        if: "${{ github.event.inputs.add != '' }}"
-        run: echo "ADDITIONAL_PACKAGES=--add ${{ github.event.inputs.add }}" >> $GITHUB_ENV
-      - name: Set --name
-        if: "${{ github.event.inputs.name != '' }}"
-        run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ github.event.inputs.name }}" >> $GITHUB_ENV
-      - name: Set --user-path
-        if: "${{ github.event.inputs.user-path != '' }}"
-        run: echo "TERMUX_APP__PACKAGE_NAME=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
-      - name: Set --type
-        if: "${{ github.event.inputs.type != '' }}"
-        run: echo "TERMUX_APP_TYPE=--type ${{ github.event.inputs.type }}" >> $GITHUB_ENV
-      - name: Set --architectures
-        if: "${{ github.event.inputs.architectures != '' }}"
-        run: echo "BOOTSTRAP_ARCHITECTURES=--architectures ${{ github.event.inputs.architectures }}" >> $GITHUB_ENV
-      - name: Set --disable-bootstrap-second-stage
-        if: "${{ github.event.inputs.bootstrap-second-stage == 'false' }}"
-        run: echo "DISABLE_BOOTSTRAP_SECOND_STAGE=--disable-bootstrap-second-stage" >> $GITHUB_ENV
-      - name: Set --enable-ssh-server
-        if: "${{ github.event.inputs.ssh-server == 'true' }}"
-        run: echo "ENABLE_SSH_SERVER=--enable-ssh-server" >> $GITHUB_ENV
-      - name: Set --disable-bootstrap
-        if: "${{ github.event.inputs.bootstrap == 'false' }}"
-        run: echo "DISABLE_BOOTSTRAP=--disable-bootstrap" >> $GITHUB_ENV
-      - name: Set --disable-terminal
-        if: "${{ github.event.inputs.terminal == 'false' }}"
-        run: echo "DISABLE_TERMINAL=--disable-terminal" >> $GITHUB_ENV
-      - name: Set --disable-tasker
-        if: "${{ github.event.inputs.tasker == 'false' }}"
-        run: echo "DISABLE_TASKER=--disable-tasker" >> $GITHUB_ENV
-      - name: Set --disable-float
-        if: "${{ github.event.inputs.float == 'false' }}"
-        run: echo "DISABLE_FLOAT=--disable-float" >> $GITHUB_ENV
-      - name: Set --disable-widget
-        if: "${{ github.event.inputs.widget == 'false' }}"
-        run: echo "DISABLE_WIDGET=--disable-widget" >> $GITHUB_ENV
-      - name: Set --disable-api
-        if: "${{ github.event.inputs.api == 'false' }}"
-        run: echo "DISABLE_API=--disable-api" >> $GITHUB_ENV
-      - name: Set --disable-boot
-        if: "${{ github.event.inputs.boot == 'false' }}"
-        run: echo "DISABLE_BOOT=--disable-boot" >> $GITHUB_ENV
-      - name: Set --disable-styling
-        if: "${{ github.event.inputs.styling == 'false' }}"
-        run: echo "DISABLE_STYLING=--disable-styling" >> $GITHUB_ENV
-      - name: Set --disable-gui
-        if: "${{ github.event.inputs.gui == 'false' }}"
-        run: echo "DISABLE_GUI=--disable-gui" >> $GITHUB_ENV
-      - name: Set --disable-x11
-        if: "${{ github.event.inputs.x11 == 'false' }}"
-        run: echo "DISABLE_X11=--disable-x11" >> $GITHUB_ENV
-      - name: Set --plugin
-        if: "${{ github.event.inputs.plugin != '' }}"
-        run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
-      - name: Build Termux
-        run: |
-          for i in {1..10}; do ./build-termux.sh \
-                $ADDITIONAL_PACKAGES \
-                $TERMUX_APP__PACKAGE_NAME \
-                $TERMUX_APP_TYPE \
-                $BOOTSTRAP_ARCHITECTURES \
-                $DISABLE_BOOTSTRAP_SECOND_STAGE \
-                $ENABLE_SSH_SERVER \
-                $DISABLE_BOOTSTRAP \
-                $DISABLE_TERMINAL \
-                $DISABLE_TASKER \
-                $DISABLE_FLOAT \
-                $DISABLE_WIDGET \
-                $DISABLE_API \
-                $DISABLE_BOOT \
-                $DISABLE_STYLING \
-                $DISABLE_GUI \
-                $DISABLE_X11 \
-                $PLUGIN && break || sleep 20; done 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4.6.0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          name: Termux APKs or bootstraps
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Termux (with Retry Logic)
+        run: |
+          # Eger hata alirsak 5 kere deneyecek
+          n=0
+          until [ $n -ge 5 ]
+          do
+            ./build-termux.sh \
+              ${{ github.event.inputs.additional-packages && format('--add {0}', github.event.inputs.additional-packages) || '' }} \
+              ${{ github.event.inputs.termux-app-package-name && format('--name {0}', github.event.inputs.termux-app-package-name) || '' }} \
+              ${{ github.event.inputs.termux-app-user-path && format('--user-path {0}', github.event.inputs.termux-app-user-path) || '' }} \
+              ${{ github.event.inputs.termux-app-type && format('--type {0}', github.event.inputs.termux-app-type) || '' }} \
+              ${{ github.event.inputs.bootstrap-architectures && format('--architectures {0}', github.event.inputs.bootstrap-architectures) || '' }} \
+              ${{ github.event.inputs.plugin && format('--plugin {0}', github.event.inputs.plugin) || '' }} \
+              ${{ github.event.inputs.disable-bootstrap-second-stage == 'true' && '--disable-bootstrap-second-stage' || '' }} \
+              ${{ github.event.inputs.enable-ssh-server == 'true' && '--enable-ssh-server' || '' }} \
+              ${{ github.event.inputs.disable-bootstrap == 'true' && '--disable-bootstrap' || '' }} \
+              ${{ github.event.inputs.disable-terminal == 'true' && '--disable-terminal' || '' }} \
+              ${{ github.event.inputs.disable-tasker == 'true' && '--disable-tasker' || '' }} \
+              ${{ github.event.inputs.disable-float == 'true' && '--disable-float' || '' }} \
+              ${{ github.event.inputs.disable-widget == 'true' && '--disable-widget' || '' }} \
+              ${{ github.event.inputs.disable-api == 'true' && '--disable-api' || '' }} \
+              ${{ github.event.inputs.disable-boot == 'true' && '--disable-boot' || '' }} \
+              ${{ github.event.inputs.disable-styling == 'true' && '--disable-styling' || '' }} \
+              ${{ github.event.inputs.disable-gui == 'true' && '--disable-gui' || '' }} \
+              ${{ github.event.inputs.disable-x11 == 'true' && '--disable-x11' || '' }} && break
+            
+            n=$((n+1))
+            echo "Derleme basarisiz oldu (429 veya ag hatasi). $n. tekrar deneniyor..."
+            sleep $((2**n + 10))
+          done
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: termux-app
           path: |
-            ./*.apk
-            ./*.zip
-            ./*.xz
+            *.apk
+            *.deb
+            *.tar.gz
